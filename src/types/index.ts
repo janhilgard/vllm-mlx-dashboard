@@ -382,12 +382,13 @@ export interface ThermalEpisode {
   die_max: number | null;
   tg_max: number | null;
   fan_max: number | null;
-  /** Lowest GPU clock and mean clock / requested clock while the GPU was busy. */
+  /** Lowest and mean GPU clock, and mean clock / requested clock, while the GPU was busy. */
   mhz_min: number | null;
+  mhz_avg: number | null;
   clock_ratio: number | null;
   gpu_avg: number | null;
-  /** Engines that processed tokens during the episode, with their mean tok/s (prompt + generation). */
-  engines: Array<{ id: string; tps: number }>;
+  /** Engines that processed tokens during the episode, with their mean generation and prompt tok/s over it. */
+  engines: Array<{ id: string; gen: number; prompt: number }>;
 }
 
 export interface ThermalNow extends ThermalSample {

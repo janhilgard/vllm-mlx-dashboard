@@ -178,38 +178,56 @@ function Episodes({ episodes, share }: { episodes: ThermalEpisode[]; share: numb
       {episodes.length === 0 ? (
         <p className="py-2 text-xs text-muted-foreground">None in this range.</p>
       ) : (
-        <div className="max-h-72 overflow-auto">
-          <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-card text-[10px] text-muted-foreground">
+        <div className="max-h-72 overflow-auto [scrollbar-gutter:stable]">
+          <table className="w-full text-xs tabular-nums">
+            <thead className="sticky top-0 z-10 bg-card text-[10px] text-muted-foreground">
               <tr className="text-left">
-                <th className="py-1 pr-2 font-normal">When</th>
-                <th className="pr-2 font-normal">How long</th>
-                <th className="pr-2 font-normal">Peak</th>
-                <th className="pr-2 font-normal">Die max</th>
-                <th className="pr-2 font-normal">Tg max</th>
-                <th className="pr-2 font-normal">Fans max</th>
-                <th className="pr-2 font-normal">GPU clock</th>
-                <th className="pr-2 font-normal">GPU load</th>
-                <th className="font-normal">Running (tok/s)</th>
+                <th className="py-1 pr-3 font-normal">When</th>
+                <th className="pr-3 text-right font-normal">How long</th>
+                <th className="pr-3 font-normal">Peak</th>
+                <th className="pr-3 text-right font-normal">Die max</th>
+                <th className="pr-3 text-right font-normal">Tg max</th>
+                <th className="pr-3 text-right font-normal">Fans max</th>
+                <th className="pr-3 text-right font-normal">GPU clock avg · min</th>
+                <th className="pr-3 text-right font-normal">GPU load</th>
+                <th className="font-normal">Running: generation / prefill tok/s</th>
               </tr>
             </thead>
             <tbody>
               {episodes.map((e) => {
                 const l = level(e.peak);
+                // The clock sits at or above what the driver asks unless pressure caps it.
+                const capped = e.clock_ratio != null && e.clock_ratio < 0.95;
                 return (
-                  <tr key={e.from} className="border-t border-border/40">
-                    <td className="py-1 pr-2 whitespace-nowrap">{time.format(new Date(e.from))}–{clock.format(new Date(e.to))}</td>
-                    <td className="pr-2 whitespace-nowrap">{duration(e.to - e.from)}</td>
-                    <td className="pr-2" style={{ color: l?.color }}>{l?.name}</td>
-                    <td className="pr-2">{e.die_max ?? "—"} °C</td>
-                    <td className="pr-2">{e.tg_max ?? "—"} °C</td>
-                    <td className="pr-2">{e.fan_max ?? "—"} rpm</td>
-                    <td className="pr-2 whitespace-nowrap">
-                      {e.clock_ratio != null ? `${Math.round(e.clock_ratio * 100)} % of asked` : "—"}
-                      {e.mhz_min != null && <span className="text-muted-foreground"> · min {e.mhz_min} MHz</span>}
+                  <tr key={e.from} className="border-t border-border/40 hover:bg-muted/30">
+                    <td className="py-1 pr-3 whitespace-nowrap">{time.format(new Date(e.from))}–{clock.format(new Date(e.to))}</td>
+                    <td className="pr-3 text-right whitespace-nowrap">{duration(e.to - e.from)}</td>
+                    <td className="pr-3" style={{ color: l?.color }}>{l?.name}</td>
+                    <td className="pr-3 text-right whitespace-nowrap">{e.die_max ?? "—"} °C</td>
+                    <td className="pr-3 text-right whitespace-nowrap">{e.tg_max ?? "—"} °C</td>
+                    <td className="pr-3 text-right whitespace-nowrap">{e.fan_max != null ? e.fan_max.toLocaleString("cs-CZ") : "—"} rpm</td>
+                    <td className="pr-3 text-right whitespace-nowrap">
+                      {capped && (
+                        <span className="text-orange-400" title="mean granted clock / clock the driver asked for">
+                          {Math.round(e.clock_ratio! * 100)} % of asked ·{" "}
+                        </span>
+                      )}
+                      {e.mhz_avg ?? "—"} <span className="text-muted-foreground">· {e.mhz_min ?? "—"} MHz</span>
                     </td>
-                    <td className="pr-2">{e.gpu_avg ?? "—"} %</td>
-                    <td>{e.engines.length ? e.engines.map((x) => `${engineName(x.id)} ${x.tps}`).join(", ") : "idle"}</td>
+                    <td className="pr-3 text-right whitespace-nowrap">{e.gpu_avg ?? "—"} %</td>
+                    <td className="whitespace-nowrap">
+                      {e.engines.length ? (
+                        e.engines.map((x, i) => (
+                          <span key={x.id}>
+                            {i > 0 && <span className="text-muted-foreground">, </span>}
+                            {engineName(x.id)} {x.gen}
+                            <span className="text-muted-foreground"> / {x.prompt}</span>
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-muted-foreground">idle</span>
+                      )}
+                    </td>
                   </tr>
                 );
               })}

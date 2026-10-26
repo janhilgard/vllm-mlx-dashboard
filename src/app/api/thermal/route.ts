@@ -77,11 +77,13 @@ function episodes(samples: LoadSample[]): ThermalEpisode[] {
     const th = run.map((s) => s.th!);
     const busy = run.filter((s) => s.th!.mhz != null);
     const ratios = nn(busy.map((s) => (s.th!.mhz_req ? s.th!.mhz! / s.th!.mhz_req : null)));
-    const tps = new Map<string, number[]>();
+    // Per engine: the sums of its generation and prompt tok/s over the run's samples.
+    const tps = new Map<string, { gen: number; prompt: number }>();
     for (const s of run)
       for (const [id, e] of Object.entries(s.engines)) {
-        const v = (e.prompt_tps ?? 0) + (e.gen_tps ?? 0);
-        (tps.get(id) ?? tps.set(id, []).get(id)!).push(v);
+        const t = tps.get(id) ?? tps.set(id, { gen: 0, prompt: 0 }).get(id)!;
+        t.gen += e.gen_tps ?? 0;
+        t.prompt += e.prompt_tps ?? 0;
       }
     out.push({
       from: run[0].t,
@@ -91,12 +93,13 @@ function episodes(samples: LoadSample[]): ThermalEpisode[] {
       tg_max: r1(max(nn(th.map((x) => x.fam?.Tg)))),
       fan_max: r0(max(nn(th.map((x) => x.fan)))),
       mhz_min: r0(min(nn(busy.map((s) => s.th!.mhz)))),
+      mhz_avg: r0(avg(nn(busy.map((s) => s.th!.mhz)))),
       clock_ratio: ratios.length ? Math.round((avg(ratios) ?? 0) * 100) / 100 : null,
       gpu_avg: r1(avg(nn(run.map((s) => s.gpu)))),
       engines: [...tps.entries()]
-        .map(([id, vs]) => ({ id, tps: Math.round(vs.reduce((a, b) => a + b, 0) / vs.length) }))
-        .filter((e) => e.tps > 0)
-        .sort((a, b) => b.tps - a.tps),
+        .map(([id, t]) => ({ id, gen: Math.round(t.gen / run.length), prompt: Math.round(t.prompt / run.length) }))
+        .filter((e) => e.gen + e.prompt > 0)
+        .sort((a, b) => b.gen + b.prompt - (a.gen + a.prompt)),
     });
     run = [];
   };
