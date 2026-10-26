@@ -16,36 +16,21 @@ export const SERVERS: ServerConfig[] = [
     apiKeyEnv: "SPLASH_API_KEY",
     role: "primární 35B pro produkci crawlu",
   },
-  // ---- DOČASNĚ od 26. 10. 2026 12:23: test Flint místo 27B na :8002 (~/splash-bench/tools/flint_test.sh) ----
-  // unsloth/flint-GGUF:UD-Q6_K_XL (Recursive Flint, MoE 40B / ~2,5B aktivních, pro coding agenty), draft
-  // incoai/Flint-DFlash2, jen text, --max-memory 60G. Jméno 27B (bottlecapai/ThinkingCap-Qwen3.8-27B-GGUF:Q4_K_M)
-  // server dál přijímá jako alias. Vlastní id, aby se nemíchal s historií 27B. Návrat na 27B: start skript
-  // ~/splash-bench/splash27b-start.sh.bak-20261026-preflint a tady odkomentovat "splashthinkingcap" místo tohoto.
-  {
-    id: "splashflint",
-    name: "Splash · Flint 40B (test)",
-    modelId: "unsloth/flint-GGUF:UD-Q6_K_XL",
-    port: 8002,
-    framework: "splash",
-    color: "#f97316",
-    apiKeyEnv: "SPLASH_API_KEY",
-    role: "test místo 27B: Flint UD-Q6_K_XL pro coding agenty (od 26. 10. 2026)",
-  },
-  // ---- Splash 27B ThinkingCap (:8002), od 6. 10. 2026: tool calling; 26. 10. 2026 dočasně nahrazen Flintem ----
+  // ---- Splash 27B ThinkingCap (:8002), od 6. 10. 2026: tool calling ----
   // LaunchAgent ai.inco.splash27b, ~/splash-bench/splash27b-start.sh. Od 8. 10. 2026 ThinkingCap Uncensored
   // Heretic (OS-Software GGUF Q6_K; do té doby bottlecapai Q4_K_M), draft DFlash2, text + obrázky,
-  // --max-memory 60G od 24. 10. 2026. Staré ID modelu server dál přijímá.
+  // --max-memory 36G (35B 52G + Flash-Next 136G + 27B 36G = 224G). Staré ID modelu server dál přijímá.
   // Vlastní id, aby se nemíchal s historií unsloth 27B (splash27b), vypnutého 2. 10. 2026.
-  // {
-  //   id: "splashthinkingcap",
-  //   name: "Splash · ThinkingCap 27B Heretic",
-  //   modelId: "OS-Software/ThinkingCap-Qwen3.8-27B-Uncensored-Heretic-GGUF:Q6_K",
-  //   port: 8002,
-  //   framework: "splash",
-  //   color: "#06b6d4",
-  //   apiKeyEnv: "SPLASH_API_KEY",
-  //   role: "tool calling (Qwen3.8-27B ThinkingCap Uncensored Heretic Q6_K, od 8. 10. 2026)",
-  // },
+  {
+    id: "splashthinkingcap",
+    name: "Splash · ThinkingCap 27B Heretic",
+    modelId: "OS-Software/ThinkingCap-Qwen3.8-27B-Uncensored-Heretic-GGUF:Q6_K",
+    port: 8002,
+    framework: "splash",
+    color: "#06b6d4",
+    apiKeyEnv: "SPLASH_API_KEY",
+    role: "tool calling (Qwen3.8-27B ThinkingCap Uncensored Heretic Q6_K, od 8. 10. 2026)",
+  },
   // ---- Splash Flash-Next, od 2. 10. 2026: Qwen3.8-Flash-Next s MTP, text + obrázky ----
   // LaunchAgent ai.inco.splashflashnext, ~/splash-bench/splash-flashnext-start.sh,
   // build z worktree ~/splash-flashnext (PR incoai/splash#253). Potřebuje ~118 GB.
