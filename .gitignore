@@ -45,3 +45,6 @@ next-env.d.ts
 
 # built by npm run build:probe
 /tools/thermal-probe
+
+# fancurve build output (installed as /usr/local/libexec/fancurve)
+/tools/fancurve
