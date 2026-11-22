@@ -46,17 +46,17 @@ export const SERVERS: ServerConfig[] = [
   },
   // ---- TEST od 22. 11. 2026: Inkling 2 Mini (:8004), vlastní port do Splashe (upstream ho zatím neumí) ----
   // LaunchAgent ai.inco.splashinkling, ~/splash-bench/splash-inkling-start.sh, build z worktree ~/splash-inkling-v1
-  // (větev inkling-v1: Splash 1.7.0 + v33 vrstvy + Inkling 2 Mini + DSpark draft). ggml-org IQ4_NL + DSpark Q8_0,
-  // --max-memory 24G, jen text. Na čas vypnutí odebrat (nebo zakomentovat) tento záznam.
+  // (větev inkling-v1: Splash 1.7.0 + v33 vrstvy + Inkling 2 Mini + DSpark draft + vision). Od 22. 11. 23:25 bartowski
+  // Q6_K + DSpark Q8_0 + mmproj bf16, --max-memory 30G, text i obrázky. Na čas vypnutí odebrat (nebo zakomentovat).
   {
     id: "splashinkling",
     name: "Splash · Inkling 2 Mini (test)",
-    modelId: "ggml-org/Inkling-2-Mini-GGUF:IQ4_NL",
+    modelId: "bartowski/thinkingmachines_Inkling-2-Mini-GGUF:Q6_K",
     port: 8004,
     framework: "splash",
     color: "#ec4899",
     apiKeyEnv: "SPLASH_API_KEY",
-    role: "test: Inkling 2 Mini (26B/3.4B aktivních) + DSpark draft, porovnání s 27B (od 22. 11. 2026)",
+    role: "test: Inkling 2 Mini Q6_K (26B/3.4B aktivních) + DSpark draft, text i obrázky, porovnání s 27B (od 22. 11. 2026)",
   },
   // ---- oMLX: z monitoringu vyřazen 30. 9. 2026 (pokyn uživatele) ----
   // Nepoužívá se — zálohou i silným modelem je od 2. 10. Splash Flash-Next (:8003).
