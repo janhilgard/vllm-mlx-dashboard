@@ -51,12 +51,12 @@ export const SERVERS: ServerConfig[] = [
   {
     id: "splashinkling",
     name: "Splash · Inkling 2 Mini (test)",
-    modelId: "bartowski/thinkingmachines_Inkling-2-Mini-GGUF:Q6_K",
+    modelId: "bartowski/nokeepai_Inkling-2-Mini-Unbound-GGUF:Q6_K",
     port: 8004,
     framework: "splash",
     color: "#ec4899",
     apiKeyEnv: "SPLASH_API_KEY",
-    role: "test: Inkling 2 Mini Q6_K (26B/3.4B aktivních) + DSpark draft, text i obrázky, porovnání s 27B (od 22. 11. 2026)",
+    role: "test: Inkling 2 Mini Unbound Q6_K (necenzurovaný, 26B/3.4B aktivních), text i obrázky; DSpark dočasně vypnut (od 22. 11. 2026)",
   },
   // ---- oMLX: z monitoringu vyřazen 30. 9. 2026 (pokyn uživatele) ----
   // Nepoužívá se — zálohou i silným modelem je od 2. 10. Splash Flash-Next (:8003).
