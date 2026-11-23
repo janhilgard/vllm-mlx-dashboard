@@ -12,6 +12,8 @@ export interface ServerConfig {
   apiKeyEnv?: string;
   /** One-line role of the server, shown on its card. */
   role?: string;
+  /** A Splash server's draft, shown on its card (DFlash2 when unset). */
+  draft?: string;
 }
 
 export interface LlamaCppMetrics {

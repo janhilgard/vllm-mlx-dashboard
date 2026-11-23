@@ -28,6 +28,7 @@ export function SplashCard({ server, history, timestamp }: {
 }) {
   const { config, online, splash, error } = server;
   const s = splash;
+  const draft = config.draft ?? "DFlash2";
   const rate = useWindowRate(
     s ? {
       pt: s.prefill_input_tokens, pw: s.prefill_wall_ms,
@@ -55,7 +56,7 @@ export function SplashCard({ server, history, timestamp }: {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="text-xs">:{config.port}</Badge>
-          <Badge variant="secondary" className="text-xs">splash · DFlash2</Badge>
+          <Badge variant="secondary" className="text-xs">splash · {draft}</Badge>
           {s && <code className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-mono">{s.model}</code>}
           {s?.started_at && timestamp && <span className="text-xs text-muted-foreground">up {fmtDuration(timestamp / 1000 - s.started_at)}</span>}
         </div>
@@ -129,7 +130,7 @@ export function SplashCard({ server, history, timestamp }: {
                 { key: `${config.id}_waiting`, name: "waiting", color: "#ef4444" },
               ]} />
 
-              <Section title="DFlash2 speculative decoding">
+              <Section title={`${draft} speculative decoding`}>
                 <Bar value={(s.draft_acceptance ?? 0) * 100} color="bg-emerald-500"
                      label={`${((s.draft_acceptance ?? 0) * 100).toFixed(1)}% accepted`} />
                 <div className="grid grid-cols-3 gap-3">

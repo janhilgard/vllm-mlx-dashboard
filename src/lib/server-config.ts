@@ -47,7 +47,8 @@ export const SERVERS: ServerConfig[] = [
   // ---- TEST od 22. 11. 2026: Inkling 2 Mini (:8004), vlastní port do Splashe (upstream ho zatím neumí) ----
   // LaunchAgent ai.inco.splashinkling, ~/splash-bench/splash-inkling-start.sh, build z worktree ~/splash-inkling-v1
   // (větev inkling-v1: Splash 1.7.0 + v33 vrstvy + Inkling 2 Mini + DSpark draft + vision). Od 22. 11. 23:25 bartowski
-  // Q6_K + DSpark Q8_0 + mmproj bf16, --max-memory 30G, text i obrázky. Na čas vypnutí odebrat (nebo zakomentovat).
+  // Q6_K + DSpark Q8_0 + mmproj bf16, text i obrázky; od 23. 11. necenzurovaný Unbound Q6_K, --max-memory 90G (27B pozastaven),
+  // DSpark s opravou sampled verify (inkling-v1 = 1c32d294). Na čas vypnutí odebrat (nebo zakomentovat).
   {
     id: "splashinkling",
     name: "Splash · Inkling 2 Mini (test)",
@@ -56,7 +57,8 @@ export const SERVERS: ServerConfig[] = [
     framework: "splash",
     color: "#ec4899",
     apiKeyEnv: "SPLASH_API_KEY",
-    role: "test: Inkling 2 Mini Unbound Q6_K (necenzurovaný, 26B/3.4B aktivních), text i obrázky; DSpark dočasně vypnut (od 22. 11. 2026)",
+    role: "test: Inkling 2 Mini Unbound Q6_K (necenzurovaný, 26B/3.4B aktivních), text i obrázky, DSpark draft (opravený, od 23. 11. 2026)",
+    draft: "DSpark",
   },
   // ---- oMLX: z monitoringu vyřazen 30. 9. 2026 (pokyn uživatele) ----
   // Nepoužívá se — zálohou i silným modelem je od 2. 10. Splash Flash-Next (:8003).
