@@ -6,15 +6,17 @@ export const SERVERS: ServerConfig[] = [
   // ---- Splash (DFlash2), od 29. 9. 2026 primární engine pro Qwen3.6-35B ----
   // LaunchAgent ai.inco.splash, ~/splash-bench/splash-start.sh. Vyžaduje
   // bearer token: SPLASH_API_KEY v .env.local (čte se jen na serveru).
+  // Od 4. 12. 2026 Qwen4-35B-A3B UD-Q6_K_XL (--ple-memory 512M) místo Qwen3.6 (slovo uživatele 4. 12. 2026);
+  // port i modelId zůstávají: server ho dál hlásí pod jménem Qwen3.6 Q4, aby klienti nic neměnili.
   {
     id: "splash",
-    name: "Splash · Qwen3.6-35B-A3B",
+    name: "Splash · Qwen4-35B-A3B",
     modelId: "unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_XL",
     port: 8001,
     framework: "splash",
     color: "#22c55e",
     apiKeyEnv: "SPLASH_API_KEY",
-    role: "primární 35B pro produkci crawlu",
+    role: "primární 35B pro produkci crawlu (Qwen4-35B-A3B UD-Q6_K_XL, od 4. 12. 2026)",
   },
   // ---- Splash 27B ThinkingCap (:8002), od 6. 10. 2026: tool calling ----
   // LaunchAgent ai.inco.splash27b, ~/splash-bench/splash27b-start.sh. Od 8. 10. 2026 ThinkingCap Uncensored

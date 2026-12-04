@@ -23,7 +23,7 @@ Real-time monitoring dashboard for local LLM inference servers running on Apple 
 
 | Server | Port | Framework |
 |--------|------|-----------|
-| Splash · Qwen3.6-35B-A3B (UD-Q4_K_XL) | 8001 | splash (needs `SPLASH_API_KEY` in `.env.local`) |
+| Splash · Qwen4-35B-A3B (UD-Q6_K_XL, served as the Qwen3.6 Q4 id) | 8001 | splash (needs `SPLASH_API_KEY` in `.env.local`) |
 | oMLX (35B fallback, Flash-Next, …) | 8000 | omlx |
 
 Server list is configured in `src/lib/server-config.ts`.
