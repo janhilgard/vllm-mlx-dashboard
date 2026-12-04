@@ -51,17 +51,19 @@ export const SERVERS: ServerConfig[] = [
   // (větev inkling-v1: Splash 1.7.0 + v33 vrstvy + Inkling 2 Mini + DSpark draft + vision). Od 22. 11. 23:25 bartowski
   // Q6_K + DSpark Q8_0 + mmproj bf16, text i obrázky; od 23. 11. necenzurovaný Unbound Q6_K, --max-memory 90G (27B pozastaven),
   // DSpark s opravou sampled verify (inkling-v1 = 1c32d294). Na čas vypnutí odebrat (nebo zakomentovat).
-  {
-    id: "splashinkling",
-    name: "Splash · Inkling 2 Mini (test)",
-    modelId: "bartowski/nokeepai_Inkling-2-Mini-Unbound-GGUF:Q6_K",
-    port: 8004,
-    framework: "splash",
-    color: "#ec4899",
-    apiKeyEnv: "SPLASH_API_KEY",
-    role: "test: Inkling 2 Mini Unbound Q6_K (necenzurovaný, 26B/3.4B aktivních), text i obrázky, DSpark draft (opravený, od 23. 11. 2026)",
-    draft: "DSpark",
-  },
+  // Vypnuto 4. 12. 2026 na slovo uživatele (LaunchAgent bootout + disable; od 10:11 bez klientského provozu, CRM i
+  // fakturace na Flash-Next :8003). Místo něj Qwen4 27B, až Qwen zveřejní váhy (ohlášen 22. 9. 2026, zatím nevyšel).
+  // {
+  //   id: "splashinkling",
+  //   name: "Splash · Inkling 2 Mini (test)",
+  //   modelId: "bartowski/nokeepai_Inkling-2-Mini-Unbound-GGUF:Q6_K",
+  //   port: 8004,
+  //   framework: "splash",
+  //   color: "#ec4899",
+  //   apiKeyEnv: "SPLASH_API_KEY",
+  //   role: "test: Inkling 2 Mini Unbound Q6_K (necenzurovaný, 26B/3.4B aktivních), text i obrázky, DSpark draft (opravený, od 23. 11. 2026)",
+  //   draft: "DSpark",
+  // },
   // ---- oMLX: z monitoringu vyřazen 30. 9. 2026 (pokyn uživatele) ----
   // Nepoužívá se — zálohou i silným modelem je od 2. 10. Splash Flash-Next (:8003).
   // Obnovení = odkomentovat; karta, sampler i chat oMLX dál umí.
