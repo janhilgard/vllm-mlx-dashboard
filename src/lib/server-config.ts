@@ -23,16 +23,18 @@ export const SERVERS: ServerConfig[] = [
   // Heretic (OS-Software GGUF Q6_K; do té doby bottlecapai Q4_K_M), draft DFlash2, text + obrázky,
   // --max-memory 36G (35B 52G + Flash-Next 136G + 27B 36G = 224G). Staré ID modelu server dál přijímá.
   // Vlastní id, aby se nemíchal s historií unsloth 27B (splash27b), vypnutého 2. 10. 2026.
-  {
-    id: "splashthinkingcap",
-    name: "Splash · ThinkingCap 27B Heretic",
-    modelId: "OS-Software/ThinkingCap-Qwen3.8-27B-Uncensored-Heretic-GGUF:Q6_K",
-    port: 8002,
-    framework: "splash",
-    color: "#06b6d4",
-    apiKeyEnv: "SPLASH_API_KEY",
-    role: "tool calling (Qwen3.8-27B ThinkingCap Uncensored Heretic Q6_K, od 8. 10. 2026)",
-  },
+  // Z monitoringu vyřazen 10. 12. 2026 na slovo uživatele (27B je pozastavený, :8002 neběží).
+  // Obnovení = odkomentovat.
+  // {
+  //   id: "splashthinkingcap",
+  //   name: "Splash · ThinkingCap 27B Heretic",
+  //   modelId: "OS-Software/ThinkingCap-Qwen3.8-27B-Uncensored-Heretic-GGUF:Q6_K",
+  //   port: 8002,
+  //   framework: "splash",
+  //   color: "#06b6d4",
+  //   apiKeyEnv: "SPLASH_API_KEY",
+  //   role: "tool calling (Qwen3.8-27B ThinkingCap Uncensored Heretic Q6_K, od 8. 10. 2026)",
+  // },
   // ---- Splash Flash-Next, od 2. 10. 2026: Qwen3.8-Flash-Next s MTP, text + obrázky ----
   // LaunchAgent ai.inco.splashflashnext, ~/splash-bench/splash-flashnext-start.sh,
   // build z worktree ~/splash-flashnext (PR incoai/splash#253). Potřebuje ~118 GB.
