@@ -1,6 +1,5 @@
 "use client";
 
-import useSWR from "swr";
 import {
   Select,
   SelectContent,
@@ -8,14 +7,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ChatTarget } from "@/lib/chat-targets";
+import { useChatTargets } from "@/hooks/use-chat-targets";
 
 interface ModelSelectorProps {
   value: string;
   onChange: (targetId: string) => void;
 }
-
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 function size(b: number | null): string {
   if (!b) return "";
@@ -28,11 +25,7 @@ function size(b: number | null): string {
  * would load them, and on a public page that could evict production models.
  */
 export function ModelSelector({ value, onChange }: ModelSelectorProps) {
-  const { data } = useSWR<{ targets: ChatTarget[] }>("/api/models", fetcher, {
-    refreshInterval: 30_000,
-    revalidateOnFocus: false,
-  });
-  const targets = data?.targets ?? [];
+  const targets = useChatTargets();
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger className="w-[360px]">

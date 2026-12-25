@@ -1,3 +1,4 @@
+import { authHeaders } from "@/lib/fetchers";
 import { SERVERS } from "@/lib/server-config";
 import { ServerConfig } from "@/types";
 
@@ -14,6 +15,25 @@ export interface ChatTarget {
   port: number;
   loaded: boolean;
   sizeBytes: number | null;
+  /** What a message may hold, as the server reports it: text, image, pdf, video. */
+  inputs: string[];
+}
+
+/** What a server takes when it does not say. */
+const DEFAULT_INPUTS = ["text", "image"];
+
+async function serverInputs(server: ServerConfig): Promise<string[]> {
+  if (server.framework !== "splash") return DEFAULT_INPUTS;
+  try {
+    const r = await fetch(`http://localhost:${server.port}/v1/models`, {
+      cache: "no-store", headers: authHeaders(server), signal: AbortSignal.timeout(3000),
+    });
+    const list = ((await r.json()) as { data?: { input_modalities?: unknown }[] }).data;
+    const inputs = list?.[0]?.input_modalities;
+    return Array.isArray(inputs) ? inputs.map(String) : DEFAULT_INPUTS;
+  } catch {
+    return DEFAULT_INPUTS;
+  }
 }
 
 const SEP = "::";
@@ -33,9 +53,10 @@ async function omlxModels(server: ServerConfig): Promise<Rec[]> {
 
 export async function chatTargets(): Promise<ChatTarget[]> {
   const out: ChatTarget[] = [];
-  for (const s of SERVERS) {
+  const inputs = await Promise.all(SERVERS.map(serverInputs));
+  for (const [i, s] of SERVERS.entries()) {
     if (s.framework !== "omlx") {
-      out.push({ value: s.id, serverId: s.id, model: s.modelId ?? s.name, label: s.name, color: s.color, port: s.port, loaded: true, sizeBytes: null });
+      out.push({ value: s.id, serverId: s.id, model: s.modelId ?? s.name, label: s.name, color: s.color, port: s.port, loaded: true, sizeBytes: null, inputs: inputs[i] });
       continue;
     }
     let list: Rec[] = [];
@@ -45,7 +66,7 @@ export async function chatTargets(): Promise<ChatTarget[]> {
       .map((m) => ({
         value: `${s.id}${SEP}${String(m.id)}`, serverId: s.id, model: String(m.id),
         label: `oMLX · ${String(m.id)}`, color: s.color, port: s.port,
-        loaded: !!m.loaded, sizeBytes: Number(m.actual_size || m.estimated_size) || null,
+        loaded: !!m.loaded, sizeBytes: Number(m.actual_size || m.estimated_size) || null, inputs: inputs[i],
       }))
       .sort((a, b) => Number(b.loaded) - Number(a.loaded) || a.model.localeCompare(b.model));
     out.push(...models);

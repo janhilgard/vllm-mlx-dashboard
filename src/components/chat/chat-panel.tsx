@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { useChatStore } from "@/store/chat-store";
+import { useChatTargets } from "@/hooks/use-chat-targets";
 import { ChatAttachment } from "@/types/chat";
 import { ModelSelector } from "./model-selector";
 import { ChatSettingsPopover } from "./chat-settings";
@@ -19,6 +20,12 @@ export function ChatPanel() {
   const sendMessage = useChatStore((s) => s.sendMessage);
   const stopStreaming = useChatStore((s) => s.stopStreaming);
   const clearMessages = useChatStore((s) => s.clearMessages);
+
+  const targets = useChatTargets();
+  const readsVideo = !!targets.find((t) => t.value === serverId)?.inputs.includes("video");
+  const videoModels = targets.filter((t) => t.loaded && t.inputs.includes("video")).map((t) => t.label);
+  // Every message goes with each request, so its attachments count towards the request's limit.
+  const carriedBytes = messages.reduce((sum, m) => sum + (m.attachments ?? []).reduce((n, a) => n + a.file.size, 0), 0);
 
   const handleSend = useCallback(
     (content: string, attachments: ChatAttachment[]) => {
@@ -62,6 +69,9 @@ export function ChatPanel() {
         onStop={stopStreaming}
         isStreaming={isStreaming}
         disabled={!serverId}
+        readsVideo={readsVideo}
+        videoModels={videoModels}
+        carriedBytes={carriedBytes}
       />
     </div>
   );

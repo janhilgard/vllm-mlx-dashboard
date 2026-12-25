@@ -68,9 +68,10 @@ export const SERVERS: ServerConfig[] = [
   //   role: "test: Inkling 2 Mini Unbound Q6_K (necenzurovaný, 26B/3.4B aktivních), text i obrázky, DSpark draft (opravený, od 23. 11. 2026)",
   //   draft: "DSpark",
   // },
-  // ---- TEST od 25. 12. 2026: Muse-Glimmer-1.5-30B NVFP4 (:8004), text i obrázky ----
+  // ---- TEST od 25. 12. 2026: Muse-Glimmer-1.5-30B Heretic NVFP4 (:8004), text, obrázky, PDF i video ----
+  // Od večera 25. 12. OS-Software/Muse-Glimmer-1.5-30B-Uncensored-Heretic-GGUF; klienti dál používají i jméno unsloth níže.
   // ~/splash-bench/splash-muse-start.sh (není LaunchAgent; spouští tools/muse_start.sh, zastavuje tools/muse_stop.sh),
-  // build z worktree ~/splash-next48b (Splash 1.9.1), --max-memory 33G. Na čas vypnutí odebrat (nebo zakomentovat).
+  // build z worktree ~/splash-next49 (Splash 1.9.2), --max-memory 33G. Na čas vypnutí odebrat (nebo zakomentovat).
   {
     id: "splashmuse",
     name: "Splash · Muse-Glimmer-1.5-30B",
@@ -80,7 +81,7 @@ export const SERVERS: ServerConfig[] = [
     framework: "splash",
     color: "#62b6f7",
     apiKeyEnv: "SPLASH_API_KEY",
-    role: "Muse-Glimmer-1.5-30B NVFP4, text i obrázky (od 25. 12. 2026)",
+    role: "necenzurovaná verze Heretic, NVFP4 (od 25. 12. 2026)",
   },
   // ---- oMLX: z monitoringu vyřazen 30. 9. 2026 (pokyn uživatele) ----
   // Nepoužívá se — zálohou i silným modelem je od 2. 10. Splash Flash-Next (:8003).

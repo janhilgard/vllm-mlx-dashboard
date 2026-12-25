@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { AlignLeft, FileText, Film, Image as ImageIcon, type LucideIcon } from "lucide-react";
 import type { ServerStatus, SplashStatus, TimeSeriesPoint } from "@/types";
 import { useWindowRate } from "@/hooks/use-window-rate";
 import { modelName } from "@/lib/server-config";
@@ -8,6 +9,29 @@ import { formatNumber } from "./metric-value";
 import { MultiChart } from "./multi-chart";
 import { fmtBytes, fmtDuration } from "./engine-ui";
 import { Figure, Group } from "./panel";
+
+const INPUTS: Record<string, { name: string; icon: LucideIcon }> = {
+  text: { name: "text", icon: AlignLeft },
+  image: { name: "images", icon: ImageIcon },
+  pdf: { name: "PDF", icon: FileText },
+  video: { name: "video", icon: Film },
+};
+
+/** What the model reads, straight from the server, so it cannot go stale with a model change. */
+function Inputs({ inputs }: { inputs: string[] }) {
+  return (
+    <ul aria-label="Inputs the model reads" className="mt-2 flex flex-wrap gap-1.5">
+      {inputs.map((key) => {
+        const { name, icon: Icon } = INPUTS[key] ?? { name: key, icon: FileText };
+        return (
+          <li key={key} className="narrow inline-flex items-center gap-1.5 rounded bg-input px-2 py-0.5 text-xs">
+            <Icon className="size-3.5" aria-hidden="true" />{name}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 /**
  * One Splash server (DFlash2 speculative decoding) in three columns: what it is doing now, the
@@ -47,6 +71,7 @@ export function SplashCard({ server, history, timestamp }: {
               <span className={`text-sm font-normal ${up ? "text-muted-foreground" : "text-hot"}`}>{state}</span>
             </h2>
             {config.role && <p className="mt-0.5 text-sm text-muted-foreground" lang="cs">{config.role}</p>}
+            {s && s.inputs.length > 0 && <Inputs inputs={s.inputs} />}
           </div>
         </div>
         <dl className="flex flex-wrap gap-x-8 gap-y-2">

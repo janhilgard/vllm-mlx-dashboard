@@ -274,6 +274,7 @@ export async function fetchSplashStatus(config: ServerConfig): Promise<ServerSta
     model: String(inst.model ?? config.modelId ?? "?"),
     started_at: numOrNull(inst.started_at),
     max_context: num(d.maximum_context_tokens),
+    inputs: Array.isArray(d.input_modalities) ? d.input_modalities.map(String) : [],
     max_batch_width: num(plan?.maximum_batch_width),
     memory_pressure: String(d.memory_pressure ?? "?"),
     memory_current_bytes: num(mem.current_bytes),

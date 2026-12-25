@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatMessage } from "@/types/chat";
+import { ChatMessage, isVideo } from "@/types/chat";
 import { ThinkingBlock } from "./thinking-block";
 import { MarkdownContent } from "./markdown-content";
 import { cn } from "@/lib/utils";
@@ -22,10 +22,21 @@ export function MessageBubble({ message }: MessageBubbleProps) {
             : "bg-muted text-foreground"
         )}
       >
-        {/* Image attachments */}
+        {/* Image and video attachments */}
         {message.attachments && message.attachments.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-2">
-            {message.attachments.map((att) => (
+            {message.attachments.map((att) => isVideo(att) ? (
+              <video
+                key={att.id}
+                src={att.playUrl}
+                aria-label={att.file.name}
+                controls
+                muted
+                playsInline
+                preload="metadata"
+                className="max-h-64 max-w-full rounded-md"
+              />
+            ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={att.id}

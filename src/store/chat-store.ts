@@ -1,10 +1,11 @@
 import { create } from "zustand";
-import { ChatMessage, ChatAttachment } from "@/types/chat";
+import { ChatMessage, ChatAttachment, isVideo, releaseAttachments } from "@/types/chat";
 import { SERVERS } from "@/lib/server-config";
 
 type ApiContentPart =
   | { type: "text"; text: string }
-  | { type: "image_url"; image_url: { url: string } };
+  | { type: "image_url"; image_url: { url: string } }
+  | { type: "video_url"; video_url: { url: string } };
 
 function buildApiContent(
   content: string,
@@ -14,9 +15,11 @@ function buildApiContent(
 
   const parts: ApiContentPart[] = [];
   // Text part first (required by most vision models, even if empty)
-  parts.push({ type: "text", text: content || "What is in this image?" });
+  parts.push({ type: "text", text: content || (attachments.some(isVideo) ? "What happens in this video?" : "What is in this image?") });
   for (const att of attachments) {
-    parts.push({ type: "image_url", image_url: { url: att.dataUrl } });
+    parts.push(isVideo(att)
+      ? { type: "video_url", video_url: { url: att.dataUrl } }
+      : { type: "image_url", image_url: { url: att.dataUrl } });
   }
   return parts;
 }
@@ -76,6 +79,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       abortController?.abort();
       abortController = null;
     }
+    for (const m of get().messages) releaseAttachments(m.attachments);
     set({ serverId: id, messages: [], error: null, isStreaming: false });
   },
 
@@ -259,6 +263,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   clearMessages: () => {
+    for (const m of get().messages) releaseAttachments(m.attachments);
     set({ messages: [], error: null });
   },
 }));

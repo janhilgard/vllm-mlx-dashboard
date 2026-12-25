@@ -205,6 +205,8 @@ export interface SplashStatus {
   model: string;
   started_at: number | null;
   max_context: number;
+  /** What a prompt may hold, as the server reports it: text, image, pdf, video. */
+  inputs: string[];
   max_batch_width: number;
   memory_pressure: string;
   memory_current_bytes: number;
