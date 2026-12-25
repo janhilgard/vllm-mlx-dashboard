@@ -66,6 +66,19 @@ export const SERVERS: ServerConfig[] = [
   //   role: "test: Inkling 2 Mini Unbound Q6_K (necenzurovaný, 26B/3.4B aktivních), text i obrázky, DSpark draft (opravený, od 23. 11. 2026)",
   //   draft: "DSpark",
   // },
+  // ---- TEST od 25. 12. 2026: Muse-Glimmer-1.5-30B NVFP4 (:8004), text i obrázky ----
+  // ~/splash-bench/splash-muse-start.sh (není LaunchAgent; spouští tools/muse_start.sh, zastavuje tools/muse_stop.sh),
+  // build z worktree ~/splash-next48b (Splash 1.9.1), --max-memory 33G. Na čas vypnutí odebrat (nebo zakomentovat).
+  {
+    id: "splashmuse",
+    name: "Splash · Muse-Glimmer-1.5-30B (test)",
+    modelId: "unsloth/Muse-Glimmer-1.5-30B-GGUF:NVFP4",
+    port: 8004,
+    framework: "splash",
+    color: "#0ea5e9",
+    apiKeyEnv: "SPLASH_API_KEY",
+    role: "test: Muse-Glimmer-1.5-30B NVFP4, text i obrázky (od 25. 12. 2026)",
+  },
   // ---- oMLX: z monitoringu vyřazen 30. 9. 2026 (pokyn uživatele) ----
   // Nepoužívá se — zálohou i silným modelem je od 2. 10. Splash Flash-Next (:8003).
   // Obnovení = odkomentovat; karta, sampler i chat oMLX dál umí.
