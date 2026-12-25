@@ -3,13 +3,14 @@
 import type { GpuMetrics, ServerStatus, SystemMetrics, LoadPoint } from "@/types";
 import { useLoadHistory } from "@/hooks/use-load-history";
 import { useThermal } from "@/hooks/use-thermal";
+import { useTokens } from "@/hooks/use-tokens";
 import type { ServerThroughput } from "@/hooks/use-realtime-throughput";
 import { counters } from "@/lib/counters";
 import { gpuState, level } from "@/lib/gpu-state";
-import { modelName, shortName } from "@/lib/server-config";
-import { ClockChart } from "./clock-chart";
+import { modelName, SERVERS, shortName } from "@/lib/server-config";
+import { cost, count, money } from "@/lib/token-price";
+import { GpuHour } from "./gpu-hour";
 import { fmtBytes } from "./engine-ui";
-import { formatNumber } from "./metric-value";
 import { Figure } from "./panel";
 
 /**
@@ -44,12 +45,12 @@ export function Overview({ servers, gpu, system, throughput }: {
             <Big label="Power" value={num(gpu?.gpu_power_watts)} unit="W" />
             <Big label="Load" value={num(gpu?.gpu_utilization_percent)} unit="%" />
           </dl>
-          <ClockChart points={thermal?.points ?? []} max={max} />
+          <GpuHour points={thermal?.points ?? []} max={max} />
         </section>
 
         <ModelLedger servers={servers} throughput={throughput} system={system} />
       </div>
-      <TokenLine servers={servers} />
+      <TokenLine />
     </div>
   );
 }
@@ -185,22 +186,23 @@ function Trace({ values, color }: { values: number[]; color: string }) {
   );
 }
 
-/** Tokens since the engines started: what was generated, and how much of the prompts the cache saved. */
-function TokenLine({ servers }: { servers: ServerStatus[] }) {
-  const c = servers.filter((s) => s.online).map(counters).filter((x): x is NonNullable<typeof x> => x != null);
-  const gen = c.reduce((a, x) => a + x.gen, 0), computed = c.reduce((a, x) => a + x.prompt, 0), cached = c.reduce((a, x) => a + x.cached, 0);
-  const total = computed + cached;
-  const share = total ? (cached / total) * 100 : 0;
+/** Today's tokens in one line: how much the cache saved, what was generated, and the price from an API. */
+function TokenLine() {
+  const { data } = useTokens("today");
+  const rows = SERVERS.map((s) => ({ s, row: data?.totals[s.id] ?? [0, 0, 0] }));
+  const [computed, cached, generated] = [0, 1, 2].map((i) => rows.reduce((a, r) => a + r.row[i], 0));
+  const share = computed + cached ? (cached / (computed + cached)) * 100 : 0;
   return (
-    <section aria-label="Tokens since start" className="grid items-end gap-x-10 gap-y-3 border-t pt-4 sm:grid-cols-[auto_auto_minmax(0,1fr)]">
-      <dl className="flex gap-10 sm:contents">
-        <Figure label="Generated since start" value={formatNumber(gen)} unit="tokens" />
-        <Figure label="Prompts since start" value={formatNumber(total)} unit="tokens" />
+    <section aria-label="Tokens today" className="grid items-end gap-x-10 gap-y-3 border-t pt-4 sm:grid-cols-[auto_auto_auto_minmax(0,1fr)]">
+      <dl className="flex flex-wrap gap-x-8 gap-y-3 sm:contents">
+        <Figure label="Prompts today" value={data ? count(computed + cached) : "—"} unit="tokens" />
+        <Figure label="Generated today" value={data ? count(generated) : "—"} unit="tokens" />
+        <Figure label="API price today" value={data ? money(rows.reduce((a, r) => a + cost(r.row, r.s.price), 0)) : "—"} note={<a href="#tokens" className="underline underline-offset-2 hover:text-foreground">details</a>} />
       </dl>
       <div className="min-w-0 space-y-1.5">
         <div className="flex justify-between gap-4 text-xs">
-          <span>{formatNumber(cached)} from cache, {share.toFixed(0)}%</span>
-          <span className="text-muted-foreground">{formatNumber(computed)} computed</span>
+          <span>{count(cached)} from cache, {share.toFixed(0)}%</span>
+          <span className="text-muted-foreground">{count(computed)} computed</span>
         </div>
         <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={`${share.toFixed(0)}% of prompt tokens came from the cache`}>
           <div className="bg-foreground" style={{ width: `${share}%` }} />

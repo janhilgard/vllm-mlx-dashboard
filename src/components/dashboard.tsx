@@ -11,6 +11,7 @@ import { SystemCard } from "./system-card";
 import { LoadHistory } from "./load-history";
 import { ThermalHistory } from "./thermal-history";
 import { LiveRequests } from "./live-requests";
+import { TokenUsage } from "./token-usage";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function Dashboard() {
@@ -40,6 +41,8 @@ export function Dashboard() {
       </div>
 
       <LiveRequests servers={servers} timestamp={serversData?.timestamp} />
+
+      <TokenUsage />
 
       {/* One history card for the whole server. The former live "GPU load" and
           "Throughput" cards showed the same series over the last few minutes

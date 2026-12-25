@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { RANGES, type Range } from "@/hooks/use-thermal";
+import { RANGES } from "@/hooks/use-thermal";
 
 /** A titled block of the page. */
 export function Panel({ id, title, aside, children }: { id?: string; title: ReactNode; aside?: ReactNode; children: ReactNode }) {
@@ -45,14 +45,18 @@ export function Figure({ label, value, unit, note, alert }: {
   );
 }
 
-export function RangeSwitch({ value, onChange, label }: { value: Range; onChange: (r: Range) => void; label: string }) {
+const HOURS = RANGES.map((r) => ({ value: r, label: r as string }));
+
+export function RangeSwitch<R extends string = (typeof RANGES)[number]>({ value, onChange, label, options }: {
+  value: R; onChange: (r: R) => void; label: string; options?: readonly { value: R; label: string }[];
+}) {
   return (
     <div role="group" aria-label={label} className="flex rounded-md bg-muted p-0.5">
-      {RANGES.map((r) => (
+      {(options ?? (HOURS as unknown as { value: R; label: string }[])).map(({ value: r, label: text }) => (
         <button key={r} type="button" aria-pressed={r === value} onClick={() => onChange(r)}
                 className={`rounded-[5px] px-2.5 py-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   r === value ? "bg-foreground font-medium text-background" : "text-muted-foreground hover:text-foreground"}`}>
-          {r}
+          {text}
         </button>
       ))}
     </div>

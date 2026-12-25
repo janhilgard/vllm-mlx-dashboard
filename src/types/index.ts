@@ -16,7 +16,25 @@ export interface ServerConfig {
   role?: string;
   /** A Splash server's draft, shown on its card (DFlash2 when unset). */
   draft?: string;
+  /** What the same model costs from a hosting provider. */
+  price?: TokenPrice;
 }
+
+/** Dollars per million tokens. */
+export interface TokenPrice {
+  /** Every prompt token, the ones our cache saved included: not every provider discounts them. */
+  input: number;
+  output: number;
+  /** The hosted model the rate belongs to, where it goes by another name. */
+  as?: string;
+}
+
+/** Tokens of one model: prompts computed, prompts from cache, generated. */
+export type TokenRow = [computed: number, cached: number, generated: number];
+
+export interface TokenBucket { t: number; label: string; engines: Record<string, TokenRow> }
+
+export interface TokensResponse { buckets: TokenBucket[]; totals: Record<string, TokenRow> }
 
 export interface LlamaCppMetrics {
   predicted_tokens_seconds: number;

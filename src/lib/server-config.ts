@@ -15,8 +15,9 @@ export const SERVERS: ServerConfig[] = [
     modelId: "unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_XL",
     port: 8001,
     framework: "splash",
-    color: "#5ad1a0",
+    color: "#35b483",
     apiKeyEnv: "SPLASH_API_KEY",
+    price: { input: 0.06, output: 0.36 },
     role: "primární 35B pro produkci crawlu (Qwen4-35B-A3B UD-Q6_K_XL, od 4. 12. 2026)",
   },
   // ---- Splash 27B ThinkingCap (:8002), od 6. 10. 2026: tool calling ----
@@ -46,8 +47,9 @@ export const SERVERS: ServerConfig[] = [
     modelId: "unsloth/Qwen3.8-Flash-Next-GGUF:UD-Q4_K_XL",
     port: 8003,
     framework: "splash",
-    color: "#b59cff",
+    color: "#8a5ce6",
     apiKeyEnv: "SPLASH_API_KEY",
+    price: { input: 0.15, output: 0.47, as: "Qwen3.8-Flash" },
     role: "druhý soudce, silný model codegenu a záloha za 35B (od 2. 10. 2026)",
   },
   // ---- TEST od 22. 11. 2026: Inkling 2 Mini (:8004), vlastní port do Splashe (upstream ho zatím neumí) ----
@@ -79,8 +81,9 @@ export const SERVERS: ServerConfig[] = [
     modelId: "unsloth/Muse-Glimmer-1.5-30B-GGUF:NVFP4",
     port: 8004,
     framework: "splash",
-    color: "#62b6f7",
+    color: "#4aa3ea",
     apiKeyEnv: "SPLASH_API_KEY",
+    price: { input: 0.3, output: 1.2 },
     role: "necenzurovaná verze Heretic, NVFP4 (od 25. 12. 2026)",
   },
   // ---- oMLX: z monitoringu vyřazen 30. 9. 2026 (pokyn uživatele) ----

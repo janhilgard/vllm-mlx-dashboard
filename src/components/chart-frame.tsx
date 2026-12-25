@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
 export const axis = {
@@ -10,7 +10,7 @@ export const axis = {
 } as const;
 
 /** What a line stands for, drawn like the line itself. */
-export interface Key { name: string; color: string; dashed?: boolean; band?: boolean }
+export interface Key { name: string; color: string; dashed?: boolean; band?: boolean; column?: boolean }
 
 export function Keys({ keys }: { keys: Key[] }) {
   return (
@@ -18,8 +18,8 @@ export function Keys({ keys }: { keys: Key[] }) {
       {keys.map((k) => (
         <li key={k.name} className="flex items-center gap-1.5">
           <svg width="14" height="8" aria-hidden="true">
-            {k.band
-              ? <rect width="14" height="8" rx="1.5" fill={k.color} opacity="0.35" />
+            {k.band || k.column
+              ? <rect x={k.column ? 5 : 0} width={k.column ? 9 : 14} height="8" rx="1.5" fill={k.color} opacity={k.column ? 1 : 0.35} />
               : <line x1="0" x2="14" y1="4" y2="4" stroke={k.color} strokeWidth="2" strokeDasharray={k.dashed ? "3 2.5" : undefined} />}
           </svg>
           {k.name}
@@ -30,8 +30,11 @@ export function Keys({ keys }: { keys: Key[] }) {
 }
 
 /** A time chart with its title and keys above it, so the plot keeps the full width and height. */
-export function ChartFrame<T extends { label: string }>({ title, keys, data, height = 180, children }: {
-  title: string; keys: Key[]; data: T[]; height?: number; children: ReactNode;
+export function ChartFrame<T extends { label: string }>({ title, keys, data, height = 180, tooltip, children }: {
+  title: string; keys: Key[]; data: T[]; height?: number;
+  /** What hovering shows, for a chart of bars; lines list their values. */
+  tooltip?: ReactElement;
+  children: ReactNode;
 }) {
   return (
     <figure className="min-w-0 space-y-2">
@@ -47,6 +50,7 @@ export function ChartFrame<T extends { label: string }>({ title, keys, data, hei
             contentStyle={{ backgroundColor: "#2b3038", border: "1px solid #434b57", borderRadius: 6, fontSize: 12, padding: "6px 10px" }}
             labelStyle={{ color: "#a6afbb" }} itemStyle={{ padding: 0 }}
             cursor={{ stroke: "#667080" }}
+            content={tooltip}
           />
           {children}
         </ComposedChart>

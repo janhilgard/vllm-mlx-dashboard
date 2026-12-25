@@ -4,6 +4,7 @@ import path from "path";
 import { SERVERS } from "@/lib/server-config";
 import { fetchServerStatus } from "@/lib/fetchers";
 import { counters } from "@/lib/counters";
+import { countTokens } from "@/lib/tokens";
 import { getGpuMetrics, getSystemMetrics } from "@/lib/gpu-metrics";
 import type { GpuMetrics, LoadSample, ThermalSample } from "@/types";
 
@@ -97,6 +98,7 @@ async function sampleOnce(state: State): Promise<void> {
       engines[s.config.id] = { running: c.running, waiting: c.waiting, gen_tps: rate(c.gen, p?.gen), prompt_tps: rate(c.prompt, p?.prompt) };
     }
     state.prev = { t, c: cur };
+    await countTokens(servers, t);
     const th = thermal(probe, gpu);
     const sample: LoadSample = {
       t,
