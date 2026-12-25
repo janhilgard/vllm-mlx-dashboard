@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-/** A live request's encoded prompt tokens under a key unique across servers. */
+/** A live request's growing token count (prompt encoded or answer generated) under a key unique across servers. */
 export interface RequestSample {
   key: string;
   processed: number;
@@ -11,10 +11,9 @@ export interface RequestSample {
 type Sample = { processed: number; at: number; rate: number };
 
 /**
- * Each live request's encoding rate (prompt tokens per second) between the
- * last two polls in which its encoded count changed, by key. Requests that
- * are gone are forgotten. A new poll (a new `timestamp`) is taken while
- * rendering, as useWindowRate does.
+ * The rate (tokens per second) of each count between the last two polls in
+ * which it changed, by key. Requests that are gone are forgotten. A new poll
+ * (a new `timestamp`) is taken while rendering, as useWindowRate does.
  */
 export function useRequestRates(
   requests: RequestSample[] | null,

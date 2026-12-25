@@ -103,7 +103,7 @@ export function ClockChart({ points, max }: { points: ThermalPoint[]; max: numbe
                   {stops(data).map((x, i) => <stop key={i} offset={x.at} stopColor={BANDS[x.band].color} stopOpacity={BANDS[x.band].fill} />)}
                 </linearGradient>
               </defs>
-              <Area dataKey="mhz" stroke="none" fill={`url(#${id})`} fillOpacity={1} dot={false} activeDot={false} isAnimationActive={false} />
+              <Area dataKey={(r: Minute) => r.mhz ?? r.idle} stroke="none" fill={`url(#${id})`} fillOpacity={1} dot={false} activeDot={false} isAnimationActive={false} />
               <Line dataKey="idle" stroke="#667080" strokeWidth={1.25} strokeDasharray="2 3" dot={false} activeDot={false} isAnimationActive={false} />
               {BANDS.map((b) => (
                 <Line key={b.key} dataKey={b.key} stroke={b.color} strokeWidth={1.75} dot={false} activeDot={false} isAnimationActive={false} />
