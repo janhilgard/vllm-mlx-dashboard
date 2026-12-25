@@ -134,8 +134,11 @@ export async function POST(req: Request) {
   if (!upstream.ok) {
     release();
     const text = await upstream.text().catch(() => "Unknown error");
+    // The server's own words where it gives them: why a PDF or a video was refused.
+    let error = `Upstream error ${upstream.status}: ${text}`;
+    try { error = String(JSON.parse(text).error.message ?? error); } catch { /* not JSON: as it came */ }
     return new Response(
-      JSON.stringify({ error: `Upstream error ${upstream.status}: ${text}` }),
+      JSON.stringify({ error }),
       { status: upstream.status, headers: { "Content-Type": "application/json" } }
     );
   }

@@ -1,11 +1,27 @@
 import { create } from "zustand";
-import { ChatMessage, ChatAttachment, isVideo, releaseAttachments } from "@/types/chat";
+import { AttachmentKind, ChatMessage, ChatAttachment, kindOf, releaseAttachments } from "@/types/chat";
 import { SERVERS } from "@/lib/server-config";
 
 type ApiContentPart =
   | { type: "text"; text: string }
   | { type: "image_url"; image_url: { url: string } }
-  | { type: "video_url"; video_url: { url: string } };
+  | { type: "video_url"; video_url: { url: string } }
+  | { type: "file"; file: { filename: string; file_data: string } };
+
+/** What to ask when a message holds files and no text. */
+const DEFAULT_QUESTION: Record<AttachmentKind, string> = {
+  image: "What is in this image?",
+  pdf: "What does this document say?",
+  video: "What happens in this video?",
+};
+
+function toPart(att: ChatAttachment): ApiContentPart {
+  switch (kindOf(att)) {
+    case "video": return { type: "video_url", video_url: { url: att.dataUrl } };
+    case "pdf": return { type: "file", file: { filename: att.file.name, file_data: att.dataUrl } };
+    default: return { type: "image_url", image_url: { url: att.dataUrl } };
+  }
+}
 
 function buildApiContent(
   content: string,
@@ -13,15 +29,8 @@ function buildApiContent(
 ): string | ApiContentPart[] {
   if (!attachments || attachments.length === 0) return content;
 
-  const parts: ApiContentPart[] = [];
   // Text part first (required by most vision models, even if empty)
-  parts.push({ type: "text", text: content || (attachments.some(isVideo) ? "What happens in this video?" : "What is in this image?") });
-  for (const att of attachments) {
-    parts.push(isVideo(att)
-      ? { type: "video_url", video_url: { url: att.dataUrl } }
-      : { type: "image_url", image_url: { url: att.dataUrl } });
-  }
-  return parts;
+  return [{ type: "text", text: content || DEFAULT_QUESTION[kindOf(attachments[0])] }, ...attachments.map(toPart)];
 }
 
 export interface ChatSettings {

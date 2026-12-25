@@ -1,6 +1,7 @@
 "use client";
 
-import { ChatMessage, isVideo } from "@/types/chat";
+import { FileText } from "lucide-react";
+import { ChatMessage, fmtBytes, kindOf } from "@/types/chat";
 import { ThinkingBlock } from "./thinking-block";
 import { MarkdownContent } from "./markdown-content";
 import { cn } from "@/lib/utils";
@@ -22,13 +23,28 @@ export function MessageBubble({ message }: MessageBubbleProps) {
             : "bg-muted text-foreground"
         )}
       >
-        {/* Image and video attachments */}
+        {/* Image, PDF and video attachments */}
         {message.attachments && message.attachments.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-2">
-            {message.attachments.map((att) => isVideo(att) ? (
+            {message.attachments.map((att) => kindOf(att) === "pdf" ? (
+              <a
+                key={att.id}
+                href={att.objectUrl}
+                target="_blank"
+                rel="noreferrer"
+                title={`Open ${att.file.name}`}
+                className="flex max-w-full items-center gap-2 rounded-md border border-current/25 px-3 py-2 text-sm hover:bg-current/10"
+              >
+                <FileText className="size-5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block truncate">{att.file.name}</span>
+                  <span className="narrow block text-xs opacity-70">PDF, {fmtBytes(att.file.size)}</span>
+                </span>
+              </a>
+            ) : kindOf(att) === "video" ? (
               <video
                 key={att.id}
-                src={att.playUrl}
+                src={att.objectUrl}
                 aria-label={att.file.name}
                 controls
                 muted

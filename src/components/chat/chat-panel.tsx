@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { useChatStore } from "@/store/chat-store";
 import { useChatTargets } from "@/hooks/use-chat-targets";
-import { ChatAttachment } from "@/types/chat";
+import { AttachmentKind, ChatAttachment } from "@/types/chat";
 import { ModelSelector } from "./model-selector";
 import { ChatSettingsPopover } from "./chat-settings";
 import { MessageList } from "./message-list";
@@ -22,8 +22,8 @@ export function ChatPanel() {
   const clearMessages = useChatStore((s) => s.clearMessages);
 
   const targets = useChatTargets();
-  const readsVideo = !!targets.find((t) => t.value === serverId)?.inputs.includes("video");
-  const videoModels = targets.filter((t) => t.loaded && t.inputs.includes("video")).map((t) => t.label);
+  const inputs = targets.find((t) => t.value === serverId)?.inputs ?? ["text", "image"];
+  const modelsReading = (kind: AttachmentKind) => targets.filter((t) => t.loaded && t.inputs.includes(kind)).map((t) => t.label);
   // Every message goes with each request, so its attachments count towards the request's limit.
   const carriedBytes = messages.reduce((sum, m) => sum + (m.attachments ?? []).reduce((n, a) => n + a.file.size, 0), 0);
 
@@ -69,8 +69,8 @@ export function ChatPanel() {
         onStop={stopStreaming}
         isStreaming={isStreaming}
         disabled={!serverId}
-        readsVideo={readsVideo}
-        videoModels={videoModels}
+        inputs={inputs}
+        modelsReading={modelsReading}
         carriedBytes={carriedBytes}
       />
     </div>
