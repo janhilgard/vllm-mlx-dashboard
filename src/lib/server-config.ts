@@ -11,10 +11,11 @@ export const SERVERS: ServerConfig[] = [
   {
     id: "splash",
     name: "Splash · Qwen4-35B-A3B",
+    short: "Qwen4 35B",
     modelId: "unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_XL",
     port: 8001,
     framework: "splash",
-    color: "#22c55e",
+    color: "#5ad1a0",
     apiKeyEnv: "SPLASH_API_KEY",
     role: "primární 35B pro produkci crawlu (Qwen4-35B-A3B UD-Q6_K_XL, od 4. 12. 2026)",
   },
@@ -41,10 +42,11 @@ export const SERVERS: ServerConfig[] = [
   {
     id: "splashflashnext",
     name: "Splash · Qwen3.8-Flash-Next",
+    short: "Flash-Next",
     modelId: "unsloth/Qwen3.8-Flash-Next-GGUF:UD-Q4_K_XL",
     port: 8003,
     framework: "splash",
-    color: "#a855f7",
+    color: "#b59cff",
     apiKeyEnv: "SPLASH_API_KEY",
     role: "druhý soudce, silný model codegenu a záloha za 35B (od 2. 10. 2026)",
   },
@@ -71,13 +73,14 @@ export const SERVERS: ServerConfig[] = [
   // build z worktree ~/splash-next48b (Splash 1.9.1), --max-memory 33G. Na čas vypnutí odebrat (nebo zakomentovat).
   {
     id: "splashmuse",
-    name: "Splash · Muse-Glimmer-1.5-30B (test)",
+    name: "Splash · Muse-Glimmer-1.5-30B",
+    short: "Muse Glimmer",
     modelId: "unsloth/Muse-Glimmer-1.5-30B-GGUF:NVFP4",
     port: 8004,
     framework: "splash",
-    color: "#0ea5e9",
+    color: "#62b6f7",
     apiKeyEnv: "SPLASH_API_KEY",
-    role: "test: Muse-Glimmer-1.5-30B NVFP4, text i obrázky (od 25. 12. 2026)",
+    role: "Muse-Glimmer-1.5-30B NVFP4, text i obrázky (od 25. 12. 2026)",
   },
   // ---- oMLX: z monitoringu vyřazen 30. 9. 2026 (pokyn uživatele) ----
   // Nepoužívá se — zálohou i silným modelem je od 2. 10. Splash Flash-Next (:8003).
@@ -116,3 +119,12 @@ export const SERVERS: ServerConfig[] = [
   // },
 
 ];
+
+/** A server's name without its engine, for places that name the engine once or not at all. */
+export const modelName = (c: ServerConfig) => c.name.replace(/^Splash · /, "");
+/** The shortest name that still tells the servers apart: tables, chart keys. */
+export const shortName = (c: ServerConfig) => c.short ?? modelName(c);
+export const shortNameOf = (id: string) => {
+  const c = SERVERS.find((s) => s.id === id);
+  return c ? shortName(c) : id;
+};

@@ -3,6 +3,8 @@ export type Framework = "llama.cpp" | "vllm-mlx" | "omlx" | "splash";
 export interface ServerConfig {
   id: string;
   name: string;
+  /** Shortest name that tells it apart, for tables and chart keys. */
+  short?: string;
   port: number;
   framework: Framework;
   color: string;
@@ -399,13 +401,16 @@ export interface ThermalNow extends ThermalSample {
   gpu_w: number | null;
 }
 
+/** One bucket of the thermal charts. */
+export interface ThermalPoint {
+  t: number; label: string;
+  p: number | null; die: number | null; die_peak: number | null; tg: number | null; tp: number | null;
+  fan: number | null; mhz: number | null; mhz_min: number | null; mhz_req: number | null;
+  gpu: number | null; gpu_w: number | null; cpu_w: number | null; ane_w: number | null;
+}
+
 export interface ThermalHistoryResponse {
-  points: Array<{
-    t: number; label: string;
-    p: number | null; die: number | null; die_peak: number | null; tg: number | null; tp: number | null;
-    fan: number | null; mhz: number | null; mhz_min: number | null; mhz_req: number | null;
-    gpu: number | null; gpu_w: number | null; cpu_w: number | null; ane_w: number | null;
-  }>;
+  points: ThermalPoint[];
   bucket_s: number;
   samples: number;
   episodes: ThermalEpisode[];

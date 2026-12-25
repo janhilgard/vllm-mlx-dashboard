@@ -28,7 +28,7 @@ export function ChatPanel() {
   );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)]">
+    <div className="flex flex-col h-[calc(100dvh-9.5rem)]">
       {/* Toolbar */}
       <div className="flex items-center gap-3 p-4 border-b">
         <ModelSelector value={serverId} onChange={setServerId} />
