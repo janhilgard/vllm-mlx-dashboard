@@ -10,9 +10,15 @@ const OFFLINE_THRESHOLD = 3;
 const g = globalThis as unknown as {
   __fetcherFailures?: Map<number, number>;
   __fetcherLastVllm?: Map<number, VllmMlxStatus>;
+  __fetcherSplashSamples?: Map<number, SplashSample[]>;
 };
 const consecutiveFailures = (g.__fetcherFailures ??= new Map<number, number>());
 const lastVllmData = (g.__fetcherLastVllm ??= new Map<number, VllmMlxStatus>());
+
+/** A Splash server's cumulative counters at one poll. */
+type SplashSample = { t: number; prefillTokens: number; prefillMs: number; decodeTokens: number; decodeMs: number };
+const splashSamples = (g.__fetcherSplashSamples ??= new Map<number, SplashSample[]>());
+const SPLASH_WINDOW = 12_000;
 
 function fetchWithTimeout(url: string, timeout = FETCH_TIMEOUT, headers?: Record<string, string>): Promise<Response> {
   const controller = new AbortController();
@@ -220,6 +226,23 @@ function splashBatch(b: unknown): SplashBatch | null {
   };
 }
 
+/** The oldest sample of the last SPLASH_WINDOW ms, after storing this one; undefined on the first poll and after a restart. */
+function splashBaseline(port: number, now: SplashSample): SplashSample | undefined {
+  const kept = (splashSamples.get(port) ?? []).filter((x) =>
+    now.t - x.t <= SPLASH_WINDOW && x.prefillTokens <= now.prefillTokens && x.decodeTokens <= now.decodeTokens);
+  splashSamples.set(port, [...kept, now]);
+  return kept[0];
+}
+
+/** The work of the last seconds from counter deltas: Splash 1.9.2 (status schema 9) no longer reports its current batches. */
+function splashRecent(width: number, tokens: number, wallMs: number, decode: boolean): SplashBatch | null {
+  if (!width || wallMs <= 0) return null;
+  return {
+    width, input_tokens: decode ? 0 : tokens, output_tokens: decode ? tokens : 0,
+    tokens_per_second: tokens / (wallMs / 1000), wall_ms: wallMs,
+  };
+}
+
 export async function fetchSplashStatus(config: ServerConfig): Promise<ServerStatus> {
   const base = `http://localhost:${config.port}`;
   const [health, status] = await Promise.allSettled([
@@ -241,6 +264,11 @@ export async function fetchSplashStatus(config: ServerConfig): Promise<ServerSta
   const plan = ((d.memory_plan ?? {}) as Rec).budget as Rec | undefined;
   const mem = (d.memory_actual ?? {}) as Rec, inst = (d.instance ?? {}) as Rec;
   const ttft = (met.ttft_ms ?? {}) as Rec, itl = (met.itl_ms ?? {}) as Rec;
+  const now: SplashSample = {
+    t: Date.now(), prefillTokens: num(met.prefill_input_tokens), prefillMs: num(met.prefill_wall_ms),
+    decodeTokens: num(met.decode_output_tokens), decodeMs: num(met.decode_wall_ms),
+  };
+  const earlier = splashBaseline(config.port, now);
   const splash: SplashStatus = {
     ready: !!d.ready,
     model: String(inst.model ?? config.modelId ?? "?"),
@@ -266,8 +294,10 @@ export async function fetchSplashStatus(config: ServerConfig): Promise<ServerSta
     draft_acceptance: numOrNull(met.draft_acceptance_rate),
     drafted_tokens: num(met.drafted_tokens), accepted_draft_tokens: num(met.accepted_draft_tokens),
     capacity_failures: num(met.capacity_failures), metal_failures: num(met.metal_failures),
-    current_prefill: num(sch.prefilling) ? splashBatch(met.current_prefill_batch) : null,
-    current_decode: num(sch.decoding) ? splashBatch(met.current_decode_batch) : null,
+    current_prefill: !num(sch.prefilling) ? null : splashBatch(met.current_prefill_batch)
+      ?? (earlier ? splashRecent(num(sch.prefilling), now.prefillTokens - earlier.prefillTokens, now.prefillMs - earlier.prefillMs, false) : null),
+    current_decode: !num(sch.decoding) ? null : splashBatch(met.current_decode_batch)
+      ?? (earlier ? splashRecent(num(sch.decoding), now.decodeTokens - earlier.decodeTokens, now.decodeMs - earlier.decodeMs, true) : null),
     active_requests: Array.isArray(d.active_requests)
       ? (d.active_requests as Rec[]).map((r) => ({
           id: num(r.id), phase: String(r.phase ?? "?"),
