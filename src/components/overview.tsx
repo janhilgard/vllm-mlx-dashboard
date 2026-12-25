@@ -1,12 +1,13 @@
 "use client";
 
-import type { GpuMetrics, ServerStatus, SystemMetrics, LoadPoint, ThermalPoint } from "@/types";
+import type { GpuMetrics, ServerStatus, SystemMetrics, LoadPoint } from "@/types";
 import { useLoadHistory } from "@/hooks/use-load-history";
 import { useThermal } from "@/hooks/use-thermal";
 import type { ServerThroughput } from "@/hooks/use-realtime-throughput";
 import { counters } from "@/lib/counters";
 import { gpuState, level } from "@/lib/gpu-state";
 import { modelName, shortName } from "@/lib/server-config";
+import { ClockChart } from "./clock-chart";
 import { fmtBytes } from "./engine-ui";
 import { formatNumber } from "./metric-value";
 import { Figure } from "./panel";
@@ -43,7 +44,7 @@ export function Overview({ servers, gpu, system, throughput }: {
             <Big label="Power" value={num(gpu?.gpu_power_watts)} unit="W" />
             <Big label="Load" value={num(gpu?.gpu_utilization_percent)} unit="%" />
           </dl>
-          <ClockStrip points={thermal?.points ?? []} max={max} />
+          <ClockChart points={thermal?.points ?? []} max={max} />
         </section>
 
         <ModelLedger servers={servers} throughput={throughput} system={system} />
@@ -62,59 +63,6 @@ function Big({ label, value, unit, color }: { label: string; value: string; unit
         <span className="ml-1 text-sm font-normal text-muted-foreground" style={{ fontStretch: "100%" }}>{unit}</span>
       </dd>
     </div>
-  );
-}
-
-const COLUMNS = 120;
-
-/**
- * The last hour as a row of columns: height is the clock's share of its maximum, colour the
- * thermal pressure. A healthy hour is a full, even row; throttling eats into it and colours it.
- */
-function ClockStrip({ points, max }: { points: ThermalPoint[]; max: number | null }) {
-  const size = Math.max(1, Math.ceil(points.length / COLUMNS));
-  const cols: { t: number; label: string; share: number | null; p: number }[] = [];
-  for (let i = 0; i < points.length; i += size) {
-    const part = points.slice(i, i + size);
-    const mhz = part.map((x) => x.mhz).filter((x): x is number => x != null);
-    cols.push({
-      t: part[0].t, label: part[0].label,
-      share: mhz.length && max ? mhz.reduce((a, b) => a + b, 0) / mhz.length / max : null,
-      p: Math.max(...part.map((x) => x.p ?? 0)),
-    });
-  }
-  const heat = cols.some((c) => c.p > 0);
-  return (
-    <figure className="mt-auto space-y-1.5">
-      <div className="flex h-16 items-end gap-px border-t border-dashed border-input" role="img"
-           aria-label={`GPU clock over the last hour, ${heat ? "with stretches slowed by heat" : "without thermal pressure"}`}>
-        {cols.map((c) => (
-          <div key={c.t} className="min-w-0 flex-1" title={`${c.label}  ${c.share == null ? "idle" : `${Math.round(c.share * (max ?? 0))} MHz`}  ${level(c.p)?.name ?? ""}`}
-               style={{
-                 height: c.share == null ? 2 : `${Math.max(4, c.share * 100)}%`,
-                 backgroundColor: c.p > 0 ? level(c.p)?.color : c.share == null ? "var(--input)" : "#c3cad3",
-               }} />
-        ))}
-      </div>
-      <figcaption className="flex flex-wrap justify-between gap-x-4 text-xs text-muted-foreground">
-        <span>GPU clock, last hour{max ? `. Full height is ${max.toLocaleString("en-US")} MHz` : ""}</span>
-        {heat && (
-          <span className="flex gap-3">
-            <Swatch color="var(--warm)">moderate heat</Swatch>
-            <Swatch color="var(--hot)">heavy heat</Swatch>
-          </span>
-        )}
-      </figcaption>
-    </figure>
-  );
-}
-
-function Swatch({ color, children }: { color: string; children: string }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: color }} />
-      {children}
-    </span>
   );
 }
 

@@ -27,8 +27,8 @@ export function gpuState(gpu: GpuMetrics | undefined, th: ThermalSample | null |
   const mhz = gpu?.gpu_mhz ?? null, max = gpu?.gpu_max_mhz ?? th?.mhz_max ?? null, asked = gpu?.gpu_requested_mhz ?? null;
   const p = th?.p ?? 0;
   if (!gpu || gpu.gpu_utilization_percent == null) return { title: "No GPU reading", detail: "powermetrics has not answered yet.", color: "var(--muted-foreground)" };
-  if (mhz == null || gpu.gpu_utilization_percent < 3) {
-    return { title: "GPU idle", detail: p > 0 ? "Cooling down after a load." : "No model is computing.", color: "var(--foreground)" };
+  if (mhz == null || gpu.gpu_utilization_percent < 10) {
+    return { title: "GPU idle", detail: p > 0 ? "Cooling down after a load." : "Ready for the next request.", color: "var(--foreground)" };
   }
   const share = max ? Math.round((mhz / max) * 100) : null;
   if (p > 0 && asked && mhz < asked * 0.95) {
@@ -40,5 +40,5 @@ export function gpuState(gpu: GpuMetrics | undefined, th: ThermalSample | null |
   }
   if (p > 0) return { title: "GPU running warm", detail: "Under thermal pressure, clock still where the driver wants it.", color: "var(--warm)" };
   if (share != null && share >= 90) return { title: "GPU at full speed", detail: "No thermal limit.", color: "var(--foreground)" };
-  return { title: share ? `GPU at ${share}%` : "GPU running", detail: "Light load, no thermal limit.", color: "var(--foreground)" };
+  return { title: "GPU lightly loaded", detail: `${share ? `Clock at ${share}%, nothing needs more. ` : ""}No thermal limit.`, color: "var(--foreground)" };
 }
